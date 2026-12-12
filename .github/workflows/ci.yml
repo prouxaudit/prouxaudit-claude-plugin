@@ -14,14 +14,22 @@ concurrency:
 
 jobs:
   checks:
-    # GitHub-hosted runners are blocked by billing; this repo has its own self-hosted runner.
-    runs-on: [self-hosted, Windows, prouxaudit-claude-plugin]
+    # GitHub-hosted Windows runner (pinned): the prouxaudit org is in the leisson-creative Enterprise since 2026-12-08.
+    runs-on: windows-2025
     timeout-minutes: 10
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+
+      # The hosted image has no claude CLI; without this the validate step below would only SKIP.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install claude CLI
+        run: npm install --global @anthropic-ai/claude-code
 
       - name: Parse every tracked JSON file
         run: |
